@@ -1,0 +1,20 @@
+:root {
+    --bg: #f0f2f5;
+    --primary: #4f46e5;
+    --glass: rgba(255, 255, 255, 0.9);
+}
+
+body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: #333; }
+.auth-container { max-width: 400px; margin: 100px auto; padding: 40px; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); text-align: center; }
+input { width: 90%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px; }
+button { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+button:hover { opacity: 0.9; }
+
+/* Kanban Board */
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+.board { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 20px; }
+.column { flex: 1; min-width: 300px; background: #ebecf0; padding: 15px; border-radius: 12px; }
+.column h2 { font-size: 1.1rem; color: #5e6c84; margin-top: 0; display: flex; justify-content: space-between; }
+.card { background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: grab; transition: transform 0.1s; }
+.card:active { cursor: grabbing; transform: rotate(1deg); }
+.tag { font-size: 0.75rem; background: #e0e7ff; color: var(--primary); padding: 2px 8px; border-radius: 4px; display: inline-block; margin-top: 8px; }

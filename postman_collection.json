@@ -1,0 +1,57 @@
+{
+  "info": {
+    "_postman_id": "kanban-ideas-api",
+    "name": "Kanban Ideas API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Idea",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"AI task suggestions\",\n  \"description\": \"Suggest related tasks using embeddings\",\n  \"tags\": [\"ai\", \"ideas\"],\n  \"priority\": 2,\n  \"stage\": \"Backlog\"\n}"
+        },
+        "url": { "raw": "http://localhost:8000/ideas", "host": ["http://localhost:8000"], "path": ["ideas"] }
+      }
+    },
+    {
+      "name": "List Ideas",
+      "request": { "method": "GET", "url": { "raw": "http://localhost:8000/ideas", "host": ["http://localhost:8000"], "path": ["ideas"] } }
+    },
+    {
+      "name": "Get Idea",
+      "request": { "method": "GET", "url": { "raw": "http://localhost:8000/ideas/:id", "host": ["http://localhost:8000"], "path": ["ideas", ":id"] } }
+    },
+    {
+      "name": "Update Idea",
+      "request": {
+        "method": "PATCH",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{ \"stage\": \"In Progress\" }" },
+        "url": { "raw": "http://localhost:8000/ideas/:id", "host": ["http://localhost:8000"], "path": ["ideas", ":id"] }
+      }
+    },
+    {
+      "name": "Delete Idea",
+      "request": { "method": "DELETE", "url": { "raw": "http://localhost:8000/ideas/:id", "host": ["http://localhost:8000"], "path": ["ideas", ":id"] } }
+    },
+    {
+      "name": "Search",
+      "request": { "method": "GET", "url": { "raw": "http://localhost:8000/search/?q=tasks&limit=5", "host": ["http://localhost:8000"], "path": ["search"], "query": [{"key":"q","value":"tasks"},{"key":"limit","value":"5"}] } }
+    },
+    {
+      "name": "Stats - Stages",
+      "request": { "method": "GET", "url": { "raw": "http://localhost:8000/stats/stages", "host": ["http://localhost:8000"], "path": ["stats","stages"] } }
+    },
+    {
+      "name": "Stats - Top Tags",
+      "request": { "method": "GET", "url": { "raw": "http://localhost:8000/stats/top-tags?limit=10", "host": ["http://localhost:8000"], "path": ["stats","top-tags"], "query": [{"key":"limit","value":"10"}] } }
+    }
+  ]
+}
+

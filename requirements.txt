@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+motor
+certifi
+pydantic[email]
+qdrant-client
+redis
+passlib[bcrypt]
+python-jose[cryptography]
+python-multipart
+websockets

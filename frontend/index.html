@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Kanban Board</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 My Projects</h1>
+            <div>
+                <button onclick="logout()" style="background: #ef4444; width: auto; padding: 8px 16px;">Logout</button>
+            </div>
+        </header>
+
+        <div style="background: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; display: flex; gap: 10px;">
+            <input type="text" id="newTitle" placeholder="What's your new idea?" style="margin:0; flex:2;">
+            <input type="text" id="newTags" placeholder="Tags (UI, Backend)" style="margin:0; flex:1;">
+            <button onclick="addIdea()" style="width: auto;">+ Add Idea</button>
+        </div>
+
+        <div class="board">
+            <div class="column" id="backlog" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <h2>Backlog <span id="count-backlog">0</span></h2>
+                <div id="list-backlog" class="task-list"></div>
+            </div>
+            <div class="column" id="inprogress" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <h2>In Progress <span id="count-inprogress">0</span></h2>
+                <div id="list-inprogress" class="task-list"></div>
+            </div>
+            <div class="column" id="done" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <h2>Done <span id="count-done">0</span></h2>
+                <div id="list-done" class="task-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://localhost:8000/api/ideas";
+        const TOKEN = localStorage.getItem('token');
+        if (!TOKEN) window.location.href = 'login.html';
+
+        // --- WebSocket Setup ---
+        const ws = new WebSocket("ws://localhost:8000/ws");
+        ws.onmessage = (event) => {
+            const msg = JSON.parse(event.data);
+            console.log("Real-time update:", msg);
+            // Simple approach: Refresh board on any change
+            // In a big app, you'd only update the specific DOM element
+            fetchIdeas();
+        };
+
+        async function fetchIdeas() {
+            const res = await fetch(API, { headers: { 'Authorization': `Bearer ${TOKEN}` } });
+            if (res.status === 401) logout();
+            const ideas = await res.json();
+
+            ['backlog', 'inprogress', 'done'].forEach(id => {
+                document.getElementById(`list-${id}`).innerHTML = '';
+            });
+
+            ideas.forEach(renderCard);
+        }
+
+        function renderCard(idea) {
+            const div = document.createElement("div");
+            div.className = "card";
+            div.draggable = true;
+            div.id = idea._id;
+            div.ondragstart = (e) => e.dataTransfer.setData("text", idea._id);
+            div.innerHTML = `
+                <strong>${idea.title}</strong>
+                <p style="margin: 5px 0; font-size: 0.9rem; color:#666;">${idea.description}</p>
+                <div class="tag">${idea.tags.join(', ')}</div>
+            `;
+            const listId = `list-${idea.status.toLowerCase().replace(" ", "")}`;
+            document.getElementById(listId).appendChild(div);
+        }
+
+        async function addIdea() {
+            const title = document.getElementById('newTitle').value;
+            const tags = document.getElementById('newTags').value.split(',');
+            await fetch(API, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${TOKEN}`
+                },
+                body: JSON.stringify({ title, description: "New idea...", tags })
+            });
+            document.getElementById('newTitle').value = '';
+            // No need to call fetchIdeas() here, WebSocket will trigger it!
+        }
+
+        function allowDrop(ev) { ev.preventDefault(); }
+
+        async function drop(ev) {
+            ev.preventDefault();
+            const id = ev.dataTransfer.getData("text");
+            const dropZone = ev.target.closest(".column");
+
+            let status = "Backlog";
+            if(dropZone.id === "inprogress") status = "In Progress";
+            if(dropZone.id === "done") status = "Done";
+
+            await fetch(`${API}/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${TOKEN}`
+                },
+                body: JSON.stringify({ status })
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+
+        fetchIdeas();
+    </script>
+</body>
+</html>
